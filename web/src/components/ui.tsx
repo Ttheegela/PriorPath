@@ -151,7 +151,8 @@ export function Loading({ label }: { label: string }) {
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /** Modal dialog: traps Tab, closes on Escape and backdrop click, and returns focus when it closes. */
-export function Dialog({ title, onClose, children, footer, wide = false }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
+/** `focusKey`: change it when the content is swapped (a wizard step), and focus moves to the new content. */
+export function Dialog({ title, onClose, children, footer, wide = false, focusKey }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean; focusKey?: string | number }) {
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   useEffect(() => {
@@ -159,9 +160,7 @@ export function Dialog({ title, onClose, children, footer, wide = false }: { tit
   });
 
   useEffect(() => {
-    const before = document.activeElement as HTMLElement | null;
-    const first = panel.current?.querySelector<HTMLElement>("[data-autofocus]") ?? panel.current?.querySelector<HTMLElement>(FOCUSABLE);
-    (first ?? panel.current)?.focus();
+    const before = document.activeElement as HTMLElement | null; // runs before the focus effect below
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.stopPropagation();
@@ -171,7 +170,10 @@ export function Dialog({ title, onClose, children, footer, wide = false }: { tit
       const items = [...panel.current.querySelectorAll<HTMLElement>(FOCUSABLE)];
       if (items.length === 0) return;
       const [head, tail] = [items[0], items[items.length - 1]];
-      if (e.shiftKey && document.activeElement === head) {
+      if (!panel.current.contains(document.activeElement)) {
+        e.preventDefault();
+        head.focus();
+      } else if (e.shiftKey && document.activeElement === head) {
         e.preventDefault();
         tail.focus();
       } else if (!e.shiftKey && document.activeElement === tail) {
@@ -185,6 +187,11 @@ export function Dialog({ title, onClose, children, footer, wide = false }: { tit
       before?.focus?.();
     };
   }, []);
+
+  useEffect(() => {
+    const first = panel.current?.querySelector<HTMLElement>("[data-autofocus]") ?? panel.current?.querySelector<HTMLElement>(FOCUSABLE);
+    (first ?? panel.current)?.focus();
+  }, [focusKey]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>

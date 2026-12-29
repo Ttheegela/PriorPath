@@ -4,8 +4,9 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, delete, func, select
 from sqlalchemy.orm import Session
 
-from app.db.models import Case, Workspace
+from app.db.models import AuditEvent, Case, LlmUsage, Workspace
 from app.main import app
+from app.services import llm_budget
 
 
 def test_first_request_creates_workspace_and_sets_cookie(db: Engine) -> None:
@@ -57,3 +58,19 @@ def test_delete_without_a_workspace_creates_nothing(db: Engine) -> None:
     assert c.delete("/api/workspace").status_code == 204
     with Session(db) as s:
         assert s.scalar(select(func.count()).select_from(Workspace)) == 0
+
+
+def test_delete_keeps_ai_usage_counted_but_removes_the_data(db: Engine) -> None:
+    c = TestClient(app)
+    first = uuid.UUID(c.get("/api/workspace").json()["id"])
+    with Session(db) as s:
+        assert llm_budget.try_consume(s, first)
+        s.commit()
+    assert c.delete("/api/workspace").status_code == 204
+    assert "pp_ws" not in c.cookies
+    with Session(db) as s:
+        assert s.scalar(select(func.count()).select_from(Case).where(Case.workspace_id == first)) == 0
+        events = select(func.count()).select_from(AuditEvent).where(AuditEvent.workspace_id == first)
+        assert s.scalar(events) == 0
+        assert s.scalar(select(func.sum(LlmUsage.calls))) == 1
+    assert c.get("/api/workspace").json()["id"] != str(first)

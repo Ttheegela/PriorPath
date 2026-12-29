@@ -183,7 +183,7 @@ export default function Workspace({ onEnded, onReplayTour }: { onEnded: (summary
             </Button>
           }
         >
-          Every upload, audit run, decision and letter in this workspace, with the Medicare data versions used.
+          The latest 200 uploads, audit runs, decisions and letters in this workspace, with the Medicare data versions used.
         </Row>
         <Row
           title="Case summary"

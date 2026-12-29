@@ -23,10 +23,14 @@ function buildSteps(cases: CaseSummary[], events: AuditEvent[], firstOpen: CaseS
   const some = (test: (status: string) => boolean) => cases.some((c) => test(c.status));
   const inProgress = cases.find((c) => c.status === "letter_ready") ?? cases.find((c) => c.status === "approved") ?? firstOpen;
   const caseTarget = (c: CaseSummary | undefined): Route => (c ? { name: "case", id: c.id } : { name: "cases" });
+  // Send each step to a case where it can be done: one with findings to review, then the one just reviewed.
+  const toReview = cases.filter((c) => c.status === "needs_review").sort((a, b) => Number(b.est_overcharge) - Number(a.est_overcharge))[0] ?? firstOpen;
+  const acceptedIn = events.find((e) => e.action === "flag_reviewed" && e.detail.to === "accepted" && cases.some((c) => c.id === e.case_id && c.status === "needs_review"))?.case_id;
+  const toDraft = cases.find((c) => c.id === acceptedIn) ?? toReview;
   return [
     { label: "Workspace ready with sample cases", done: true, action: "", target: { name: "overview" } },
-    { label: "Open a case and accept or reject a finding", done: reviewed || some((s) => LETTER_STATES.has(s)), action: "Open a case", target: caseTarget(firstOpen) },
-    { label: "Draft a dispute letter from the accepted findings", done: has("letter_drafted") || some((s) => LETTER_STATES.has(s)), action: "Draft a letter", target: caseTarget(firstOpen) },
+    { label: "Open a case and accept or reject a finding", done: reviewed || some((s) => LETTER_STATES.has(s)), action: "Open a case", target: caseTarget(toReview) },
+    { label: "Draft a dispute letter from the accepted findings", done: has("letter_drafted") || some((s) => LETTER_STATES.has(s)), action: "Draft a letter", target: caseTarget(toDraft) },
     { label: "Approve the letter", done: has("letter_approved") || some(isClosed), action: "Approve the letter", target: caseTarget(inProgress) },
     { label: "Export the approved letter", done: has("letter_exported") || some((s) => s === "exported"), action: "Export the letter", target: caseTarget(inProgress) },
   ];

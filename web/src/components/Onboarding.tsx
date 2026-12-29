@@ -37,6 +37,7 @@ export default function Onboarding({ onDone }: { onDone: (choice: OnboardingChoi
 
   return (
     <Dialog
+      focusKey={step}
       wide
       title={TITLES[step]}
       onClose={() => onDone("skip")}
