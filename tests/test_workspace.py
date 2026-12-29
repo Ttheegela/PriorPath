@@ -1,10 +1,10 @@
 import uuid
 
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, delete
+from sqlalchemy import Engine, delete, func, select
 from sqlalchemy.orm import Session
 
-from app.db.models import Workspace
+from app.db.models import Case, Workspace
 from app.main import app
 
 
@@ -38,3 +38,22 @@ def test_two_clients_get_different_workspaces(db: Engine) -> None:
         TestClient(app).get("/api/workspace").json()["id"]
         != TestClient(app).get("/api/workspace").json()["id"]
     )
+
+
+def test_delete_removes_the_workspace_its_cases_and_the_cookie(db: Engine) -> None:
+    c = TestClient(app)
+    first = c.get("/api/workspace").json()["id"]
+    assert c.delete("/api/workspace").status_code == 204
+    assert "pp_ws" not in c.cookies
+    with Session(db) as s:
+        assert s.get(Workspace, uuid.UUID(first)) is None
+        cases = select(func.count()).select_from(Case).where(Case.workspace_id == uuid.UUID(first))
+        assert s.scalar(cases) == 0
+    assert c.get("/api/workspace").json()["id"] != first
+
+
+def test_delete_without_a_workspace_creates_nothing(db: Engine) -> None:
+    c = TestClient(app)
+    assert c.delete("/api/workspace").status_code == 204
+    with Session(db) as s:
+        assert s.scalar(select(func.count()).select_from(Workspace)) == 0

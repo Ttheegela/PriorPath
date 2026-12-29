@@ -1,14 +1,15 @@
 import { expect, test } from "@playwright/test";
 
 test("demo case: accept a flag, approve the letter, export it", async ({ page }) => {
-  await page.goto("/");
+  await page.addInitScript(() => window.localStorage.setItem("pp_onboarded", "1")); // skip the first-run welcome
+  await page.goto("/?view=cases");
   const rows = page.getByRole("row").filter({ has: page.getByRole("link") });
   await expect(rows.first()).toBeVisible();
   expect(await rows.count()).toBeGreaterThanOrEqual(10);
 
   await page.getByLabel("Sort").selectOption("overcharge");
   await rows.first().getByRole("link").click();
-  await expect(page.getByRole("heading", { name: /Claim/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Claim [A-Z]\d+/ })).toBeVisible();
 
   const errors = page.getByRole("region", { name: "Billing errors" });
   const firstOpen = errors.getByRole("button", { name: "Accept" }).first();

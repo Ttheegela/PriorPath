@@ -1,1 +1,64 @@
 @import "tailwindcss";
+
+/* Design tokens. Warm neutrals, hairline borders and soft tinted tags; one blue for actions. */
+@theme {
+  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-ink: #37352f;
+  --color-ink-2: #6b6a66;
+  --color-ink-3: #8f8e8a;
+  --color-canvas: #ffffff;
+  --color-side: #f7f7f5;
+  --color-hover: #efefed;
+  --color-line: #e9e9e7;
+  --color-line-strong: #d3d2ce;
+  --color-accent: #0b6bcb;
+  --color-accent-strong: #0958a8;
+  --color-accent-soft: #e7f1fb;
+
+  /* tag tints: background / text pairs, each at least 4.5:1 */
+  --color-gray-bg: #f1f1ef;
+  --color-gray-fg: #5f5e5b;
+  --color-red-bg: #fdebec;
+  --color-red-fg: #9f2f2d;
+  --color-orange-bg: #fbecdd;
+  --color-orange-fg: #8a4a14;
+  --color-blue-bg: #e7f3f8;
+  --color-blue-fg: #1c5a82;
+  --color-green-bg: #edf3ec;
+  --color-green-fg: #2b593f;
+  --color-purple-bg: #f4f0f9;
+  --color-purple-fg: #6c4a8a;
+
+  /* solid marks for charts and status dots */
+  --color-red: #d44c47;
+  --color-orange: #d9730d;
+  --color-blue: #337ea9;
+  --color-green: #448361;
+  --color-purple: #9065b0;
+  --color-gray: #91918e;
+
+  --shadow-card: 0 1px 2px rgba(15, 15, 15, 0.04);
+  --shadow-pop: 0 0 0 1px rgba(15, 15, 15, 0.05), 0 3px 6px rgba(15, 15, 15, 0.1), 0 9px 24px rgba(15, 15, 15, 0.2);
+}
+
+@layer base {
+  html {
+    color: var(--color-ink);
+    background: var(--color-canvas);
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: rgba(35, 131, 226, 0.25);
+  }
+}
+
+@utility tnum {
+  font-variant-numeric: tabular-nums;
+}

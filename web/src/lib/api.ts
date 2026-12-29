@@ -128,12 +128,14 @@ const jsonInit = (method: string, body: unknown): RequestInit => ({
 
 let workspace: Promise<void> | undefined;
 let workspaceCreatedAt = NaN;
+let workspaceId = "";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Test-only: forget the memoized workspace so each test sets its own age. */
 export function resetWorkspaceForTests() {
   workspace = undefined;
   workspaceCreatedAt = NaN;
+  workspaceId = "";
 }
 
 /** True when the workspace was created over 24 h ago, so a 404 most likely means it expired. */
@@ -141,9 +143,10 @@ export const workspaceLikelyExpired = () => Date.now() - workspaceCreatedAt > DA
 
 /** Creates (or loads) this browser's workspace. Must resolve before any other call. */
 export function ensureWorkspace(): Promise<void> {
-  workspace ??= request<{ created_at: string }>("/api/workspace").then(
+  workspace ??= request<{ id: string; created_at: string }>("/api/workspace").then(
     (w) => {
       workspaceCreatedAt = Date.parse(w.created_at);
+      workspaceId = w.id;
     },
     (e) => {
       workspace = undefined;
@@ -152,6 +155,27 @@ export function ensureWorkspace(): Promise<void> {
   );
   return workspace;
 }
+
+/** What we know about this browser's workspace once ensureWorkspace() has resolved. */
+export const workspaceInfo = () => ({
+  id: workspaceId,
+  createdAt: Number.isNaN(workspaceCreatedAt) ? null : new Date(workspaceCreatedAt),
+  expiresAt: Number.isNaN(workspaceCreatedAt) ? null : new Date(workspaceCreatedAt + DAY_MS),
+});
+
+/** Deletes this browser's workspace and all its data. The next ensureWorkspace() starts a fresh one. */
+export async function deleteWorkspace(): Promise<void> {
+  const res = await fetch("/api/workspace", { method: "DELETE", credentials: "same-origin" });
+  if (!res.ok) throw new ApiError(res.status, await errorMessage(res));
+  resetWorkspaceForTests();
+}
+
+export interface Health {
+  status: string;
+  db: string;
+  reference: string[];
+}
+export const getHealth = () => request<Health>("/api/health");
 
 export const listCases = () => request<CaseSummary[]>("/api/cases");
 export const getCase = (id: string) => request<CaseDetail>(`/api/cases/${encodeURIComponent(id)}`);

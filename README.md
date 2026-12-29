@@ -335,6 +335,7 @@ Every route under `/api` except health, version, samples and cleanup belongs to 
 | GET | `/api/health` | Checks the database and returns `{"status": "ok", "db": "ok", "reference": [<ref_version>, ...]}`; when the database can't be reached (or `DATABASE_URL` is unset) returns `{"status": "degraded", "db": "unavailable"}` | 200, 503 |
 | GET | `/api/version` | App version and the loaded reference releases with their date ranges | 200 |
 | GET | `/api/workspace` | The caller's workspace id and creation time (creates one if needed) | 200, 503 |
+| DELETE | `/api/workspace` | Delete the caller's workspace and everything in it, and clear the cookie (never creates one) | 204 |
 | POST | `/api/cases` | Upload a FHIR bundle or a PDF as the raw request body. Query: `payer_type` = `medicare`, `commercial` or `unknown` (default); `confirm_synthetic=true` (required for PDFs). FHIR cases are audited at once; PDF cases are audited unless they need line review. | 201; 413 over 4,000,000 bytes; 422 not JSON / not a FHIR bundle / no valid claims (with paths) / PDF not confirmed, encrypted, unreadable or over 10 pages; 429 AI budget too small for the whole PDF; 502 vision model failed; 503 storage full or PDF extraction not configured; 504 extraction took too long (over 240 seconds) |
 | GET | `/api/cases` | List the workspace's cases with counts and totals | 200 |
 | GET | `/api/cases/{case_id}` | Case detail: lines, flags, latest letter | 200, 404 |
