@@ -487,7 +487,7 @@ Other terms: **flag** (one finding from one rule), **lead** (worth checking, not
 | Plan 4: usability, PDF bills, README | Done | Upload runs the audit, sample files, PDF bills with vision extraction and line review, PDF extraction eval, Q3 2026 reference data, eval negative plants, `docs/SECURITY.md`, this README |
 | Plan 5: redaction, tracing, faithfulness | Done | Presidio redaction of PDF text and images before model calls, Langfuse tracing, an LLM-judge faithfulness eval for explanations (14/15), the extraction eval re-recorded with redaction on (line F1 0.980), the remaining Definition-of-Done docs, portfolio write-up |
 
-Details, decisions and what each review caught: [`docs/PROGRESS.md`](docs/PROGRESS.md).
+**What's next:** [`docs/ROADMAP.md`](docs/ROADMAP.md). Details, decisions and what each review caught: [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 ---
 
