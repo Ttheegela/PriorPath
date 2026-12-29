@@ -16,7 +16,7 @@ test("case timeline uses the case endpoint and summarizes details", async () => 
   vi.stubGlobal("fetch", fetchMock);
   render(<AuditLog caseId="c1" />);
   expect(await screen.findByText("Flag reviewed")).toBeInTheDocument();
-  expect(screen.getByText(/rule_id: R1/)).toBeInTheDocument();
+  expect(screen.getByText("rule id").nextSibling).toHaveTextContent("R1");
   expect(fetchMock).toHaveBeenCalledWith("/api/cases/c1/audit-log", expect.anything());
 });
 

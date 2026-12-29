@@ -1,5 +1,8 @@
 import { useState } from "react";
 import { approveLetter, draftLetter, editLetter, exportLetter, messageOf, type CaseDetail } from "../lib/api";
+import { dateTime } from "../lib/format";
+import { Icon } from "./icons";
+import { Button, Callout, Tag } from "./ui";
 
 export default function LetterPanel({ caseDetail, onChange }: { caseDetail: CaseDetail; onChange: () => Promise<void> | void }) {
   const letter = caseDetail.letter;
@@ -48,46 +51,52 @@ export default function LetterPanel({ caseDetail, onChange }: { caseDetail: Case
   }
 
   return (
-    <section aria-labelledby="letter-heading" className="space-y-3 rounded border bg-white p-4">
-      <h3 id="letter-heading" className="font-semibold">Dispute letter</h3>
-      <p className="text-sm text-neutral-600">
-        Built only from accepted billing errors and price outliers. Price outliers ask for an itemized justification; they are not claimed as errors. Nothing is sent anywhere — you download the letter.
-      </p>
+    <section aria-labelledby="letter-heading" className="space-y-4 rounded-lg border border-line bg-canvas p-5 shadow-card">
+      <div className="space-y-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 id="letter-heading" className="text-base font-semibold">Dispute letter</h3>
+          {approved && <Tag tone="green" dot>Approved{letter.approved_at ? ` ${dateTime(letter.approved_at)}` : ""}</Tag>}
+          {letter && !approved && <Tag tone="purple" dot>Draft</Tag>}
+        </div>
+        <p className="text-sm text-ink-2">
+          Built only from accepted billing errors and price outliers. Price outliers ask for an itemized justification; they are not claimed as errors.
+        </p>
+        <p className="text-sm text-ink-2">A person approves every letter. Nothing is sent anywhere: you download the letter.</p>
+      </div>
       {!approved && (
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" disabled={busy || !canDraft || dirty} onClick={() => run(() => draftLetter(caseDetail.id))} className="rounded border border-black px-3 py-1.5 disabled:opacity-50">
+          <Button variant={letter ? "secondary" : "primary"} disabled={busy || !canDraft || dirty} onClick={() => run(() => draftLetter(caseDetail.id))}>
             {letter ? "Redraft from accepted flags" : "Draft dispute letter"}
-          </button>
-          {dirty && <span className="text-sm text-neutral-600">Save your edits before redrafting.</span>}
-          {!canDraft && <span className="text-sm text-neutral-600">Accept at least one billing error or price outlier to draft a letter.</span>}
+          </Button>
+          {dirty && <span className="text-sm text-ink-2">Save your edits before redrafting.</span>}
+          {!canDraft && <span className="text-sm text-ink-2">Accept at least one billing error or price outlier to draft a letter.</span>}
         </div>
       )}
       {letter && (
         <>
-          <label className="flex flex-col text-sm">
+          <label className="flex flex-col gap-1.5 text-xs font-medium text-ink-2">
             Letter text
-            <textarea
-              value={body}
-              readOnly={approved}
-              onChange={(e) => setBody(e.target.value)}
-              rows={14}
-              maxLength={20000}
-              className="mt-1 rounded border p-2 font-mono text-sm read-only:bg-neutral-100"
-            />
+            <div className="rounded-md bg-side p-3 sm:p-5">
+              <textarea
+                value={body}
+                readOnly={approved}
+                onChange={(e) => setBody(e.target.value)}
+                rows={18}
+                maxLength={20000}
+                className="mx-auto block w-full max-w-3xl rounded-sm border border-line bg-canvas px-6 py-6 font-serif text-[15px] leading-relaxed font-normal text-ink shadow-card sm:px-10 sm:py-8 read-only:text-ink-2"
+              />
+            </div>
           </label>
           {approved ? (
-            <div className="flex flex-wrap gap-3 text-sm">
-              <span className="font-medium">Approved {letter.approved_at ? new Date(letter.approved_at).toLocaleString() : ""}</span>
-              <button type="button" disabled={downloading} onClick={() => download("txt")} className="underline disabled:opacity-50">Download .txt</button>
-              <button type="button" disabled={downloading} onClick={() => download("docx")} className="underline disabled:opacity-50">Download .docx</button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button disabled={downloading} onClick={() => download("txt")}><Icon name="download" />Download .txt</Button>
+              <Button disabled={downloading} onClick={() => download("docx")}><Icon name="download" />Download .docx</Button>
             </div>
           ) : (
             <div className="flex flex-wrap gap-2">
-              <button type="button" disabled={busy || !dirty} onClick={() => run(() => editLetter(letter.id, body))} className="rounded border border-black px-3 py-1.5 disabled:opacity-50">
-                Save edits
-              </button>
-              <button
-                type="button"
+              <Button disabled={busy || !dirty} onClick={() => run(() => editLetter(letter.id, body))}>Save edits</Button>
+              <Button
+                variant="primary"
                 disabled={busy}
                 onClick={() =>
                   run(async () => {
@@ -95,15 +104,14 @@ export default function LetterPanel({ caseDetail, onChange }: { caseDetail: Case
                     await approveLetter(letter.id);
                   })
                 }
-                className="rounded bg-black px-3 py-1.5 text-white disabled:opacity-50"
               >
                 Approve letter
-              </button>
+              </Button>
             </div>
           )}
         </>
       )}
-      {error && <p role="alert" className="border border-black p-2 text-sm font-medium">{error}</p>}
+      {error && <Callout kind="error">{error}</Callout>}
     </section>
   );
 }

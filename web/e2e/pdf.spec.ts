@@ -5,7 +5,8 @@ import { expect, test } from "@playwright/test";
 const recorded = existsSync("../data/demo/pdf_extractions.json");
 
 test("PDF demo case: review lines, see the bill page, save, see flags", async ({ page }) => {
-  await page.goto("/");
+  await page.addInitScript(() => window.localStorage.setItem("pp_onboarded", "1")); // skip the first-run welcome
+  await page.goto("/?view=cases");
   const link = page.getByRole("link", { name: /^B\d{4}/ }).first();
   await expect(page.getByRole("row").first()).toBeVisible();
   if (recorded) await expect(link).toBeVisible();

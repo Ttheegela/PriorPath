@@ -1,4 +1,5 @@
 import type { Severity } from "./api";
+import type { Tone } from "../components/ui";
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 export const money = (v: string | number) => usd.format(Number(v));
@@ -26,3 +27,27 @@ export const SEVERITY_GROUPS: { severity: Severity; title: string }[] = [
   { severity: "lead", title: "Leads (worth checking, not errors)" },
   { severity: "notice", title: "Notices" },
 ];
+
+/** Case statuses in the order a case moves through them. */
+export const PIPELINE = ["uploaded", "needs_line_review", "needs_review", "letter_ready", "approved", "exported"] as const;
+
+export const STATUS_TONE: Record<string, Tone> = {
+  uploaded: "gray",
+  needs_line_review: "orange",
+  needs_review: "blue",
+  letter_ready: "purple",
+  approved: "green",
+  exported: "gray",
+};
+export const statusTone = (s: string): Tone => STATUS_TONE[s] ?? "gray";
+
+export const SEVERITY_TONE: Record<Severity, Tone> = { error: "red", outlier: "orange", lead: "blue", notice: "gray" };
+
+/** A case is finished once its letter is approved. */
+export const isClosed = (status: string) => status === "approved" || status === "exported";
+
+/** "3 cases", "1 case". */
+export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+export const dateTime = (iso: string) =>
+  new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });

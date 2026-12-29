@@ -115,7 +115,7 @@ test("done with remaining shows the run-again hint", async () => {
     url.endsWith("/explain") ? new Response(sse, { status: 200 }) : json(detail())));
   render(<CaseDetail id="c1" onBack={() => {}} />);
   await userEvent.click(await screen.findByRole("button", { name: "Generate explanations" }));
-  expect(await screen.findByText(/1 left — run again to finish/)).toBeInTheDocument();
+  expect(await screen.findByText(/1 left\. Run again to finish/)).toBeInTheDocument();
 });
 
 test("a different case after a 404 loads normally", async () => {
@@ -186,7 +186,7 @@ test("a case 404 after the workspace is 24 h old explains the expiry", async () 
     await withWorkspace("2026-10-01T00:00:00Z", "2026-10-02T01:00:00Z", () => json({ detail: "case not found" }, 404));
     render(<CaseDetail id="c1" onBack={() => {}} />);
     expect(await screen.findByText(EXPIRY)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Back to the case list" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Back to the case list" })).toHaveAttribute("href", "/?view=cases");
   } finally {
     vi.useRealTimers();
   }
